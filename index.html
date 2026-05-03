@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Payslip Generator - 2026</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; padding: 20px; color: #333; margin: 0; }
+        .wrapper { max-width: 1150px; margin: auto; display: flex; gap: 20px; flex-wrap: wrap; }
+        
+        /* Input Form Panel */
+        .form-panel { flex: 1; min-width: 350px; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        /* Preview Panel */
+        .preview-panel { flex: 1.5; min-width: 350px; background: white; padding: 35px; border-radius: 12px; border: 1px solid #ddd; position: relative; }
+        
+        h2, h3 { color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 8px; margin-top: 0; }
+        h2 { font-size: 22px; }
+        h3 { font-size: 18px; margin-top: 20px; border-color: #eee; }
+
+        .input-box { margin-bottom: 12px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 13px; color: #555; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
+        
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+        /* Payslip Header Design */
+        .slip-header { text-align: center; border-bottom: 2px solid #333; margin-bottom: 20px; padding-bottom: 10px; }
+        .company-address { font-size: 13px; color: #555; margin-top: 5px; line-height: 1.4; }
+        
+        .slip-table { width: 100%; border-collapse: collapse; margin-top: 15px; background: #fff; }
+        .slip-table td, .slip-table th { border: 1px solid #ddd; padding: 10px; text-align: left; font-size: 14px; }
+        
+        .btn-group { margin-top: 25px; display: flex; flex-direction: column; gap: 10px; }
+        .btn-print { background: #27ae60; color: white; border: none; padding: 12px; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold; }
+        .btn-save { background: #3498db; color: white; border: none; padding: 12px; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold; }
+        
+        @media print {
+            .form-panel, .btn-group { display: none !important; }
+            body { background: white; padding: 0; }
+            .preview-panel { border: none; width: 100%; box-shadow: none; margin: 0; padding: 0; }
+            .wrapper { display: block; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+    <div class="form-panel">
+        <h2>Company Profile</h2>
+        <div class="input-box">
+            <label>Company Name:</label>
+            <input type="text" id="inComp" placeholder="e.g. Creative Soft Ltd." oninput="sync()">
+        </div>
+        <div class="input-box">
+            <label>House/Road/Area Address:</label>
+            <input type="text" id="inAddr" placeholder="House-12, Road-5, Dhaka" oninput="sync()">
+        </div>
+        <div class="grid-2">
+            <div class="input-box">
+                <label>Company Mobile:</label>
+                <input type="text" id="inMob" placeholder="+8801..." oninput="sync()">
+            </div>
+            <div class="input-box">
+                <label>Company Email:</label>
+                <input type="email" id="inMail" placeholder="info@company.com" oninput="sync()">
+            </div>
+        </div>
+
+        <h3>Employee Info</h3>
+        <div class="grid-2">
+            <div class="input-box">
+                <label>Employee Name:</label>
+                <input type="text" id="inName" placeholder="John Doe" oninput="sync()">
+            </div>
+            <div class="input-box">
+                <label>Employee ID:</label>
+                <input type="text" id="inID" value="EMP-2026-" oninput="sync()">
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="input-box">
+                <label>Designation:</label>
+                <select id="inJob" onchange="sync()">
+                    <option value="">Select Position</option>
+                    <option value="Software Engineer">Software Engineer</option>
+                    <option value="Senior Developer">Senior Developer</option>
+                    <option value="Accountant">Accountant</option>
+                    <option value="Marketing Manager">Marketing Manager</option>
+                    <option value="HR Executive">HR Executive</option>
+                    <option value="Office Assistant">Office Assistant</option>
+                    <option value="Project Manager">Project Manager</option>
+                </select>
+            </div>
+            <div class="input-box">
+                <label>Pay Date:</label>
+                <input type="date" id="inDate" onchange="sync()">
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="input-box">
+                <label>Bank Name:</label>
+                <select id="inBank" onchange="sync()">
+                    <option value="">Select Bank</option>
+                    <option value="Dutch-Bangla Bank PLC">Dutch-Bangla Bank</option>
+                    <option value="Islami Bank Bangladesh PLC">Islami Bank</option>
+                    <option value="BRAC Bank PLC">BRAC Bank</option>
+                    <option value="Sonali Bank PLC">Sonali Bank</option>
+                    <option value="City Bank">City Bank</option>
+                    <option value="Eastern Bank PLC">Eastern Bank</option>
+                </select>
+            </div>
+            <div class="input-box">
+                <label>A/C Number:</label>
+                <input type="text" id="inAcc" placeholder="170.101..." oninput="sync()">
+            </div>
+        </div>
+
+        <h3>Salary & Deductions</h3>
+        <div class="grid-2">
+            <div class="input-box">
+                <label>Basic Salary:</label>
+                <input type="number" id="inBasic" placeholder="0.00" oninput="calculateTotals()">
+            </div>
+            <div class="input-box">
+                <label>Allowances:</label>
+                <input type="number" id="inAllowance" placeholder="0.00" oninput="calculateTotals()">
+            </div>
+        </div>
+        <div class="grid-2">
+            <div class="input-box">
+                <label>PF Deduction:</label>
+                <input type="number" id="inPf" placeholder="0.00" oninput="calculateTotals()">
+            </div>
+            <div class="input-box">
+                <label>Tax Deduction:</label>
+                <input type="number" id="inPt" placeholder="0.00" oninput="calculateTotals()">
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn-save" onclick="saveProfile()">Save Profile</button>
+            <button class="btn-print" onclick="window.print()">Print / Save PDF</button>
+        </div>
+    </div>
+
+    <div class="preview-panel">
+        <div class="slip-header">
+            <h1 id="outComp" style="margin:0; text-transform: uppercase;">COMPANY NAME</h1>
+            <div class="company-address">
+                <span id="outAddr">123 Business Street, City, Country</span><br>
+                Mobile: <span id="outMob">---</span> | Email: <span id="outMail">---</span>
+            </div>
+            <p style="margin:10px 0 0 0; font-weight: bold; border-top: 1px solid #333; display: inline-block; padding-top: 5px;">PAYROLL ADVICE</p>
+        </div>
+        
+        <table class="slip-table">
+            <tr>
+                <td style="width:20%; background:#f9f9f9;"><strong>Employee Name:</strong></td>
+                <td id="outName" style="width:30%">---</td>
+                <td style="width:20%; background:#f9f9f9;"><strong>Employee ID:</strong></td>
+                <td id="outID">EMP-2026-</td>
+            </tr>
+            <tr>
+                <td style="background:#f9f9f9;"><strong>Designation:</strong></td>
+                <td id="outJob">---</td>
+                <td style="background:#f9f9f9;"><strong>Date:</strong></td>
+                <td id="outDate">---</td>
+            </tr>
+            <tr>
+                <td style="background:#f9f9f9;"><strong>Bank:</strong></td>
+                <td id="outBank">---</td>
+                <td style="background:#f9f9f9;"><strong>A/C No:</strong></td>
+                <td id="outAcc">---</td>
+            </tr>
+        </table>
+
+        <table class="slip-table" style="margin-top:20px;">
+            <tr style="background:#2c3e50; color:white;">
+                <th>Description</th>
+                <th>Amount (BDT)</th>
+            </tr>
+            <tr><td>Basic Salary</td><td id="viewBasic">0.00</td></tr>
+            <tr><td>House Rent & Allowances</td><td id="viewAllowance">0.00</td></tr>
+            <tr style="font-weight:bold; background:#eee;"><td>Gross Earnings</td><td id="outGross">0.00</td></tr>
+            <tr><td colspan="2" style="background:#f8f9fa; font-weight:bold;">Deductions</td></tr>
+            <tr><td>Provident Fund (PF)</td><td id="viewPf">0.00</td></tr>
+            <tr><td>Professional Tax (PT)</td><td id="viewPt">0.00</td></tr>
+            <tr style="font-weight:bold; background:#fff0f0;"><td>Total Deductions</td><td id="outDeductions">0.00</td></tr>
+            <tr style="font-weight:bold; background:#d4edda; font-size:18px;"><td>Net Pay</td><td id="outNet">0.00</td></tr>
+        </table>
+
+        <div style="margin-top:70px; display:flex; justify-content: space-between;">
+            <div style="border-top:1px solid #333; width:180px; text-align:center; font-size:11px;">Employee Signature</div>
+            <div style="border-top:1px solid #333; width:180px; text-align:center; font-size:11px;">Authorized Signature</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function sync() {
+        document.getElementById('outComp').innerText = document.getElementById('inComp').value || "COMPANY NAME";
+        document.getElementById('outAddr').innerText = document.getElementById('inAddr').value || "123 Business Street, City, Country";
+        document.getElementById('outMob').innerText = document.getElementById('inMob').value || "---";
+        document.getElementById('outMail').innerText = document.getElementById('inMail').value || "---";
+        
+        document.getElementById('outName').innerText = document.getElementById('inName').value || "---";
+        document.getElementById('outJob').innerText = document.getElementById('inJob').value || "---";
+        document.getElementById('outBank').innerText = document.getElementById('inBank').value || "---";
+        document.getElementById('outID').innerText = document.getElementById('inID').value;
+        document.getElementById('outAcc').innerText = document.getElementById('inAcc').value || "---";
+        document.getElementById('outDate').innerText = document.getElementById('inDate').value || "---";
+    }
+
+    function calculateTotals() {
+        const basic = parseFloat(document.getElementById('inBasic').value) || 0;
+        const allowance = parseFloat(document.getElementById('inAllowance').value) || 0;
+        const pf = parseFloat(document.getElementById('inPf').value) || 0;
+        const pt = parseFloat(document.getElementById('inPt').value) || 0;
+        
+        const gross = basic + allowance;
+        const deductions = pf + pt;
+        const net = gross - deductions;
+        
+        document.getElementById('viewBasic').innerText = basic.toLocaleString(undefined, {minimumFractionDigits: 2});
+        document.getElementById('viewAllowance').innerText = allowance.toLocaleString(undefined, {minimumFractionDigits: 2});
+        document.getElementById('viewPf').innerText = pf.toLocaleString(undefined, {minimumFractionDigits: 2});
+        document.getElementById('viewPt').innerText = pt.toLocaleString(undefined, {minimumFractionDigits: 2});
+        document.getElementById('outGross').innerText = gross.toLocaleString(undefined, {minimumFractionDigits: 2});
+        document.getElementById('outDeductions').innerText = deductions.toLocaleString(undefined, {minimumFractionDigits: 2});
+        document.getElementById('outNet').innerText = net.toLocaleString(undefined, {minimumFractionDigits: 2});
+    }
+
+    function saveProfile() {
+        const fields = ['inComp','inAddr','inMob','inMail','inName','inID','inJob','inBank','inAcc','inDate','inBasic','inAllowance','inPf','inPt'];
+        const data = {};
+        fields.forEach(f => data[f] = document.getElementById(f).value);
+        localStorage.setItem('payslip_data_2026', JSON.stringify(data));
+        alert("Profile Saved!");
+    }
+
+    window.onload = function() {
+        const saved = localStorage.getItem('payslip_data_2026');
+        if (saved) {
+            const data = JSON.parse(saved);
+            for (let key in data) { if(document.getElementById(key)) document.getElementById(key).value = data[key]; }
+            sync(); calculateTotals();
+        }
+    };
+</script>
+
+</body>
+</html>
